@@ -2,7 +2,7 @@
 
 # SilverBullet setup instructions:
 #
-# There are no secret files. SilverBullet 2.x runs in multi-space mode, where
+# There are no secret files. SilverBullet (2.x and 3.x) runs in multi-space mode, where
 # accounts and spaces are created in its own Dashboard rather than through
 # environment variables, and everything it stores (notes, users.json,
 # authentication.json) lives in /var/lib/silverbullet.
@@ -14,19 +14,25 @@
 # 2. Keep that local administrator even after SSO is added — it is the
 #    recovery login if the identity provider is unreachable.
 #
-# SSO (Kanidm) is configured in the Dashboard under Admin -> Authentication,
+# SSO (Kanidm) is configured in the Dashboard under Settings -> Authentication
+# (called Admin before 3.0),
 # not here. The callback path is /.auth/central/oidc/callback, the client
 # must use Authorization Code with PKCE, and the provider has to supply a
 # verified email — Kanidm accounts on this host have no mail attribute by
 # default, so that needs setting first.
 #
-# Full-text search is not in SilverBullet 2.x core and needs nothing here: it
-# is the Silversearch library, installed per space from the page
-# Library/Std/Pages/Library Manager. It lands under Library/ in the space (so
-# restic backs it up with the notes), indexes in each browser rather than on
-# the server, and searches with Ctrl-s. Settings go in the space's CONFIG page
-# (config.set { silversearch = { ... } }); ignoreDiacritics = true is worth it
-# for German notes.
+# Since 3.0, full-text search is built in and indexed on the server
+# (Space: Search, Ctrl-Shift-f); semantic search is opt-in under Dashboard
+# Settings -> Search and downloads a local model, so mind the memory on this
+# box before enabling it. The Silversearch library used under 2.x (indexed in
+# each browser, Ctrl-s) still works if it is installed in a space.
+#
+# 3.0 upgrade notes (2.12.1 -> 3.0.1, 2026-12): space-lua and space-style
+# blocks only run from pages under Library/, the CONFIG page is moved to
+# Library/Config automatically, the default theme and CSS rules changed (the
+# old look is the Classic theme library), and the image no longer runs
+# CONTAINER_BOOT.md at startup. The server checks once a day for new releases
+# and shows them to admins in the Dashboard; set SB_UPDATE_CHECK=0 to stop it.
 
 {
   virtualisation.oci-containers.containers.silverbullet = {
@@ -34,7 +40,7 @@
     # experimental Runtime API (driving a headless client over HTTP / the `sb`
     # CLI), which is not used here and is not worth the memory on an 8 GB box.
     # Drop the suffix if that API is ever wanted.
-    image = "ghcr.io/silverbulletmd/silverbullet:2.12.1-slim";
+    image = "ghcr.io/silverbulletmd/silverbullet:3.0.1-slim";
     extraOptions = [ "--network=host" ];
     volumes = [
       # The server runs as whoever owns this directory (see tmpfiles below).

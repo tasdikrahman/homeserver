@@ -154,6 +154,11 @@
   # On Podman's default bridge they get their own network namespace, and the
   # port is published on 127.0.0.1 only, so just Paperless can reach them.
   virtualisation.oci-containers.containers.paperless-tika = {
+    # Stay on Tika 3.x. Tika 4 removed the /tika/form endpoints and renamed
+    # its metadata keys, and Paperless (3.5.x, tika-client 1.x) gets a 404 on
+    # every parse against it; upstream closed that as "Tika v4 is not
+    # supported" (paperless-ngx#14579, 2026-10). Bump to 4.x only once a
+    # Paperless release says it supports it.
     image = "apache/tika:3.4.0.0";
     ports = [ "127.0.0.1:19998:9998" ];
     extraOptions = [ "--memory=1g" ];
