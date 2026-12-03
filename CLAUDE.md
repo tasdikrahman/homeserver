@@ -268,12 +268,14 @@ Append one line per outage here — the pattern across incidents is worth more t
 
 The channel is pinned declaratively in `system.autoUpgrade.channel`, so a release bump is a one-line diff — but the switch itself is **not** unattended, for three reasons specific to this machine: a new kernel needs a reboot, and if TPM unlock fails that reboot stops at the LUKS prompt until someone types a passphrase (a kernel bump alone does not change PCR 7, so normally it comes back by itself); Kanidm cannot skip minor versions, so a release that drops the pinned attribute breaks evaluation; and auto-rebuild retries every 5 minutes, so an eval error becomes a failing switch on every tick.
 
+**Pushing a release bump applies it.** Since 2026-12-03, `nixos-auto-rebuild` reads the URL from `system.autoUpgrade.channel` in the freshly pulled `configuration.nix`, points root's `nixos` channel at it, and runs `nix-channel --update nixos` before every switch. Before that, the nightly `nixos-upgrade` built from the repo's URL while auto-rebuild built from root's channel on the box, so a release bump in git was applied at 04:40 and reverted by the next push. Two consequences: push a release bump only with console access at hand, because the switch happens within 5 minutes; and keep `channel = "…";` a single-line string literal, because the script reads it with `sed` and fails the run if it cannot find exactly one. Every push now also picks up the latest revision of the channel, the same one the nightly upgrade builds.
+
 `system.stateVersion` is **not** a version to bump. It records the release this machine was first installed with (25.11) so NixOS preserves the right defaults for stateful data, and it stays at that value forever.
 
 Procedure, run on the server with console access available for the reboot:
 
 ```bash
-sudo nix-channel --add https://channels.nixos.org/nixos-<release> nixos
+sudo nix-channel --add https://channels.nixos.org/nixos-<release> nixos   # auto-rebuild would do this too; doing it first lets dry-build test the new release
 sudo nix-channel --update
 sudo nixos-rebuild dry-build 2>&1 | grep -iE "^error|error:|warning"   # the gate — read every warning
 df -h / /boot                                   # a release jump needs room beside the old generation

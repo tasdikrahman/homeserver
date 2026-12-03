@@ -33,7 +33,11 @@
     # search path" — and since the git pull above already fast-forwards
     # before this runs, the failure goes unnoticed: the next run just sees
     # "already up to date" and skips retrying the rebuild forever.
+    #
+    # HOME is set so `nix-channel` below finds root's ~/.nix-channels;
+    # systemd does not set it for a system service.
     environment = {
+      HOME = "/root";
       NIX_PATH = "/root/.nix-defexpr/channels:nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos:nixos-config=/etc/nixos/configuration.nix:/nix/var/nix/profiles/per-user/root/channels";
     };
     script = ''
@@ -65,6 +69,30 @@
       $RUN_AS ${pkgs.git}/bin/git -C "$REPO" pull --ff-only origin main
       echo "New commits since last applied ($LAST_APPLIED):"
       $RUN_AS ${pkgs.git}/bin/git -C "$REPO" --no-pager log --oneline "$LOCAL..HEAD"
+
+      # Keep root's `nixos` channel on the release the repo names in
+      # system.autoUpgrade.channel. That option only feeds the nightly
+      # nixos-upgrade (as `-I nixpkgs=<url>`); this service builds against
+      # root's channel through NIX_PATH. Before this sync the two drifted: a
+      # release bump in git made the nightly run switch to the new release,
+      # and the next push switched straight back to the old one. Read from
+      # the freshly pulled file rather than baked into this unit, so the
+      # commit that bumps the release is also the one that applies it.
+      CONF="$REPO/nixos/configuration.nix"
+      CHANNEL=$(${pkgs.gnused}/bin/sed -nE 's|^[[:space:]]*channel = "(https://channels\.nixos\.org/[^"]+)";.*$|\1|p' "$CONF")
+      if [ -z "$CHANNEL" ] || [ "$(printf '%s\n' "$CHANNEL" | wc -l)" -ne 1 ]; then
+        echo "Could not read exactly one system.autoUpgrade.channel URL from $CONF" >&2
+        exit 1
+      fi
+      CURRENT=$(/run/current-system/sw/bin/nix-channel --list | ${pkgs.gawk}/bin/awk '$1 == "nixos" { print $2 }')
+      if [ "$CURRENT" != "$CHANNEL" ]; then
+        echo "Switching root's nixos channel: ''${CURRENT:-<none>} -> $CHANNEL"
+        /run/current-system/sw/bin/nix-channel --add "$CHANNEL" nixos
+      fi
+      # Update on every run, so a push builds the same channel revision the
+      # nightly upgrade does instead of rolling back to whatever revision
+      # root's channel last fetched.
+      /run/current-system/sw/bin/nix-channel --update nixos
 
       echo "Running nixos-rebuild switch..."
       /run/current-system/sw/bin/nixos-rebuild switch

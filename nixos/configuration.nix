@@ -312,6 +312,9 @@ in
     # byte-identical store path for three months, with no security updates
     # and no signal anywhere. Bumping a release is now a one-line diff.
     # 26.11 is supported until 2027-06-30 — bump to 27.05 before then.
+    # Keep this a single-line string literal: auto-rebuild.nix reads the URL
+    # from this line with sed and points root's `nixos` channel at it, so
+    # both rebuild paths build the same release.
     channel = "https://channels.nixos.org/nixos-26.11";
   };
 
