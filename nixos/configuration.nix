@@ -49,9 +49,10 @@ in
   # Accepted tradeoff: without Secure Boot, PCR 7 does not stop someone who
   # has the whole machine from unsealing the key — it protects a disk that
   # leaves the box on its own, not a stolen box.
-  # systemd initrd is required for tpm2-device; it also pulls in the TPM
-  # modules (this box has a discrete TPM on tpm_tis) via boot.initrd.systemd.tpm2.
-  boot.initrd.systemd.enable = true;
+  # tpm2-device needs the systemd initrd, which also pulls in the TPM modules
+  # (this box has a discrete TPM on tpm_tis) via boot.initrd.systemd.tpm2.
+  # Since 26.11 it is the only initrd NixOS has, and setting
+  # boot.initrd.systemd.enable is an eval error, so nothing turns it on here.
   boot.initrd.luks.devices."luks-60dbdc80-d43a-44bb-a557-3db5c79e0762".crypttabExtraOpts = [ "tpm2-device=auto" ];
   # Block editing kernel params at the boot menu (e.g. init=/bin/sh), which
   # would otherwise hand a root shell to anyone at the console once the TPM
@@ -348,10 +349,11 @@ in
   services.tailscale.enable = true;
 
   # Cap journal disk usage and drop entries older than a month to prevent storage fill-up.
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    MaxRetentionSec=1month
-  '';
+  # (services.journald.extraConfig was removed in 26.11.)
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    MaxRetentionSec = "1month";
+  };
 
   # Garbage-collect old Nix store generations weekly, and cap the number of
   # bootable generations kept in the systemd-boot menu. auto-rebuild.nix runs
