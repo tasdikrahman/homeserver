@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-NixOS configuration for a single self-hosted home server (Lenovo ThinkCentre M75q Gen 2, NixOS 26.05, LUKS-encrypted root). Every service is reachable only over Tailscale — nothing is exposed to the public internet. There is no application code here; changes are Nix modules that get applied with `nixos-rebuild`.
+NixOS configuration for a single self-hosted home server (Lenovo ThinkCentre M75q Gen 2, NixOS 26.11, LUKS-encrypted root). Every service is reachable only over Tailscale — nothing is exposed to the public internet. There is no application code here; changes are Nix modules that get applied with `nixos-rebuild`.
 
 **This Claude Code session runs on a dev machine, not on the homeserver.** The repo here is only ever edited and pushed from this machine — Claude never has direct shell access to the homeserver itself. Any command that needs to run *on* the server (`nixos-rebuild switch`, `sudo install -m 600 ...` for secrets, `systemctl restart ...`, etc.) has to be handed to the user as text for them to copy-paste over there; it cannot be executed via Bash in this session.
 
@@ -292,4 +292,4 @@ uname -r; lsmod | grep -i tco; ls -l /dev/watchdog*
 systemctl show -p RuntimeWatchdogUSec -p RebootWatchdogUSec
 ```
 
-The 2026-09-28 upgrade went 25.11 → 26.05, kernel 6.12.93 → 6.18.54, Tailscale 1.90.9 → 1.98.10. **26.05 is supported until 2026-12-31 — bump to 26.11 before then.**
+The 2026-09-28 upgrade went 25.11 → 26.05, kernel 6.12.93 → 6.18.54, Tailscale 1.90.9 → 1.98.10. The 26.05 → 26.11 'Zokor' bump was prepared 2026-12-03, the day 26.11 was released. Its one breaking change that touches this box is Podman 6: BoltDB support is gone (check `sudo podman info --format '{{.Host.DatabaseBackend}}'` says `sqlite` *before* switching), and port publishing now always goes through nftables, which matters for the Tika/Gotenberg containers on the default bridge. **26.11 is supported until 2027-06-30 — bump to 27.05 before then.**

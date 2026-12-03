@@ -4,7 +4,7 @@ NixOS configuration for a self-hosted home server. All services are accessible o
 
 ## Hardware
 
-- Lenovo ThinkCentre M75q Gen 2 running NixOS 26.05
+- Lenovo ThinkCentre M75q Gen 2 running NixOS 26.11
 - Root filesystem on LUKS-encrypted ext4, unlocked automatically at boot by the TPM (passphrase kept as fallback — see [Disk encryption](#disk-encryption))
 - Connected over WiFi (`wlp2s0`)
 
@@ -244,7 +244,7 @@ sudo journalctl -u nixos-auto-rebuild -n 40 --no-pager
 
 ## TODO
 
-- [ ] Bump the channel to NixOS 26.11 before 26.05 goes end-of-life on 2026-12-31
+- [ ] Bump the channel to NixOS 27.05 before 26.11 goes end-of-life on 2027-06-30
 - [ ] Test a restore from the restic backup
 - [ ] Back up Miniflux through `pg_dump` instead of its live Postgres directory
 

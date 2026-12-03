@@ -311,8 +311,8 @@ in
     # 2026-06-30 the nightly upgrade kept "succeeding" while rebuilding a
     # byte-identical store path for three months, with no security updates
     # and no signal anywhere. Bumping a release is now a one-line diff.
-    # NOTE: 26.05 is supported until 2026-12-31 — bump to 26.11 before then.
-    channel = "https://channels.nixos.org/nixos-26.05";
+    # 26.11 is supported until 2027-06-30 — bump to 27.05 before then.
+    channel = "https://channels.nixos.org/nixos-26.11";
   };
 
   # Backstop for the nightly upgrade: without a timeout a wedged
