@@ -34,7 +34,7 @@
     # experimental Runtime API (driving a headless client over HTTP / the `sb`
     # CLI), which is not used here and is not worth the memory on an 8 GB box.
     # Drop the suffix if that API is ever wanted.
-    image = "ghcr.io/silverbulletmd/silverbullet:2.12.0-slim";
+    image = "ghcr.io/silverbulletmd/silverbullet:2.12.1-slim";
     extraOptions = [ "--network=host" ];
     volumes = [
       # The server runs as whoever owns this directory (see tmpfiles below).

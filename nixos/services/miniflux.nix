@@ -32,7 +32,7 @@
     # stays on whichever minor it first pulled and never picks up security
     # fixes. Bumping the minor is safe in place; a major (18) needs a
     # dump/restore of /var/lib/miniflux-db.
-    image = "postgres:17.11-alpine";
+    image = "postgres:17.12-alpine";
     extraOptions = [ "--network=host" ];
     volumes = [ "/var/lib/miniflux-db:/var/lib/postgresql/data" ];
     environment = {
@@ -45,7 +45,7 @@
   };
 
   virtualisation.oci-containers.containers.miniflux = {
-    image = "miniflux/miniflux:2.3.3";
+    image = "miniflux/miniflux:2.3.6";
     extraOptions = [ "--network=host" ];
     # Podman strips the host nameserver (100.100.100.100, Tailscale MagicDNS) when
     # generating the container's /etc/resolv.conf, leaving it without a nameserver.

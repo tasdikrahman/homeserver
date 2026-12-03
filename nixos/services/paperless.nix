@@ -39,7 +39,7 @@
   # Postgres database for Paperless.
   virtualisation.oci-containers.containers.paperless-db = {
     # Exact minor, not a floating tag — see the note in miniflux.nix.
-    image = "postgres:18.6-alpine";
+    image = "postgres:18.7-alpine";
     extraOptions = [ "--network=host" ];
     # Postgres 18 images keep their data under /var/lib/postgresql/<major>/,
     # so the mount point is the parent directory, not .../data as with 17.
@@ -60,7 +60,7 @@
   # Task broker for Paperless (Valkey, the Redis fork upstream now ships with).
   # Holds only the task queue, so nothing is persisted.
   virtualisation.oci-containers.containers.paperless-broker = {
-    image = "valkey/valkey:9.1.2-alpine";
+    image = "valkey/valkey:9.2.1-alpine";
     extraOptions = [ "--network=host" ];
     # No authentication is configured, so the loopback bind is what protects
     # it — same reasoning as listen_addresses above.
@@ -69,7 +69,7 @@
   };
 
   virtualisation.oci-containers.containers.paperless = {
-    image = "ghcr.io/paperless-ngx/paperless-ngx:3.3.0";
+    image = "ghcr.io/paperless-ngx/paperless-ngx:3.5.1";
     extraOptions = [
       "--network=host"
       # OCR is by far the heaviest workload on this 8 GB machine. Cap it so a
@@ -154,14 +154,14 @@
   # On Podman's default bridge they get their own network namespace, and the
   # port is published on 127.0.0.1 only, so just Paperless can reach them.
   virtualisation.oci-containers.containers.paperless-tika = {
-    image = "apache/tika:3.3.3.0";
+    image = "apache/tika:3.4.0.0";
     ports = [ "127.0.0.1:19998:9998" ];
     extraOptions = [ "--memory=1g" ];
     autoStart = true;
   };
 
   virtualisation.oci-containers.containers.paperless-gotenberg = {
-    image = "gotenberg/gotenberg:8.37.0";
+    image = "gotenberg/gotenberg:8.40.0";
     ports = [ "127.0.0.1:13003:3000" ];
     extraOptions = [ "--memory=1g" ];
     # Upstream Paperless's recommended flags: no JavaScript, and Chromium may

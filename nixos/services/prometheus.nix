@@ -193,7 +193,7 @@ in
 
 {
   virtualisation.oci-containers.containers.blackbox-exporter = {
-    image = "prom/blackbox-exporter:v0.29.0";
+    image = "prom/blackbox-exporter:v0.29.1";
     extraOptions = [ "--network=host" ];
     # Podman strips the host nameserver (100.100.100.100, Tailscale MagicDNS) when
     # generating the container's /etc/resolv.conf, leaving it without a nameserver.
@@ -212,7 +212,7 @@ in
   };
 
   virtualisation.oci-containers.containers.prometheus = {
-    image = "prom/prometheus:v3.13.4";
+    image = "prom/prometheus:v3.16.0";
     extraOptions = [ "--network=host" ];
     volumes = [
       "${prometheusConfig}:/etc/prometheus/prometheus.yml:ro"
