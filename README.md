@@ -4,7 +4,7 @@ NixOS configuration for a self-hosted home server. All services are accessible o
 
 ## Hardware
 
-- Lenovo ThinkCentre M75q Gen 2 running NixOS 26.11
+- Lenovo ThinkCentre M710q (Intel i5-7600T) running NixOS 26.11
 - Root filesystem on LUKS-encrypted ext4, unlocked automatically at boot by the TPM (passphrase kept as fallback — see [Disk encryption](#disk-encryption))
 - Connected over WiFi (`wlp2s0`)
 

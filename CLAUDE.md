@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-NixOS configuration for a single self-hosted home server (Lenovo ThinkCentre M75q Gen 2, NixOS 26.11, LUKS-encrypted root). Every service is reachable only over Tailscale — nothing is exposed to the public internet. There is no application code here; changes are Nix modules that get applied with `nixos-rebuild`.
+NixOS configuration for a single self-hosted home server (Lenovo ThinkCentre M710q, Intel i5-7600T, NixOS 26.11, LUKS-encrypted root). Every service is reachable only over Tailscale — nothing is exposed to the public internet. There is no application code here; changes are Nix modules that get applied with `nixos-rebuild`.
 
 **This Claude Code session runs on a dev machine, not on the homeserver.** The repo here is only ever edited and pushed from this machine — Claude never has direct shell access to the homeserver itself. Any command that needs to run *on* the server (`nixos-rebuild switch`, `sudo install -m 600 ...` for secrets, `systemctl restart ...`, etc.) has to be handed to the user as text for them to copy-paste over there; it cannot be executed via Bash in this session.
 
@@ -104,7 +104,7 @@ Enrolled 2026-10-15: keyslot 0 = passphrase, 1 = recovery key (kept in the user'
 Claude has no shell on the server (see "What this repo is"), so triage is always a list of commands handed to the user to run at the physical console. Two facts shape the whole procedure:
 
 - **Root is LUKS-encrypted, normally TPM-unlocked** (see "Disk encryption / TPM unlock"). A reboot should come straight back up. If the box sits at the initrd passphrase prompt, with no disk, no network and no sshd, the **TPM unlock failed** — usually after a BIOS update or TPM reset. Type the passphrase and re-enroll the TPM slot. Before the TPM slot was enrolled, this prompt was where every reboot landed.
-- **The box auto-reboots on kernel panic/oops (`kernel.panic = 10`, `kernel.panic_on_oops = 1`) and on a systemd/hardware watchdog trip (`sp5100_tco`, 30s runtime / 30s reboot).** So an unexplained reboot is expected behaviour, not necessarily a new fault. With TPM unlock these reboots are silent, so the `ServerRebooted` alert is the only sign one happened.
+- **The box auto-reboots on kernel panic/oops (`kernel.panic = 10`, `kernel.panic_on_oops = 1`) and on a systemd/hardware watchdog trip (`/dev/watchdog0` = `intel_oc_wdt`, 30s runtime / 30s reboot).** So an unexplained reboot is expected behaviour, not necessarily a new fault. With TPM unlock these reboots are silent, so the `ServerRebooted` alert is the only sign one happened.
 
 So: **look at the monitor before typing anything.**
 
@@ -204,16 +204,16 @@ sudo journalctl --list-boots | tail -5
 sudo journalctl -b -1 -p err --no-pager | tail -60
 sudo journalctl -b -1 -n 100 --no-pager        # tail of the prior boot, last lines before death
 sudo journalctl -b -1 -k --no-pager | grep -iE 'panic|oops|oom|watchdog|mce|hardware error|thermal|ata|nvme'
-sudo dmesg -T | grep -iE 'sp5100|watchdog|mce|thermal|nvme'
+sudo dmesg -T | grep -iE 'wdt|watchdog|mce|thermal|nvme'
 last -x reboot shutdown | head -10
 ```
 
 An empty prior-boot tail with no error is the signature of the 2026-08-03 silent freeze (no OOM, no panic, nothing in the journal).
 
-**Always check the watchdog actually armed** — the config loads `sp5100_tco`, but module load can silently fail:
+**Always check the watchdog actually armed** — the Intel watchdog drivers (`intel_oc_wdt`, `iTCO_wdt`) load on their own, but that can silently fail. (Until 2026-12-04 the config loaded `sp5100_tco`, an AMD driver, because the box was wrongly recorded as a Ryzen M75q.)
 
 ```bash
-lsmod | grep -i tco
+lsmod | grep -iE 'wdt|tco'
 ls -l /dev/watchdog*
 sudo systemctl show -p RuntimeWatchdogUSec -p RebootWatchdogUSec
 sudo wdctl
@@ -247,7 +247,7 @@ Hand the user this instead of the individual commands when the box is reachable 
   echo "--- boots ---"; journalctl --list-boots | tail -5;
   echo "--- prev boot tail ---"; journalctl -b -1 -n 80 --no-pager;
   echo "--- prev boot err ---"; journalctl -b -1 -p err --no-pager | tail -40;
-  echo "--- watchdog ---"; lsmod | grep -i tco; ls -l /dev/watchdog*; systemctl show -p RuntimeWatchdogUSec;
+  echo "--- watchdog ---"; lsmod | grep -iE "wdt|tco"; ls -l /dev/watchdog*; systemctl show -p RuntimeWatchdogUSec;
   echo "--- rebuild ---"; cat /var/lib/nixos-auto-rebuild/last-applied-commit; systemctl status nixos-auto-rebuild --no-pager -l | tail -20;
 } 2>&1 | sudo tee /tmp/triage.txt
 ```
@@ -290,7 +290,7 @@ Expect `tailscale-cert.service` and `nixos-auto-rebuild.service` to fail *during
 Then reboot for the kernel (`readlink /run/booted-system/kernel` vs `/run/current-system/kernel` shows whether one is staged), and afterwards verify the watchdog is still armed — a renamed option or a new kernel can silently disable it:
 
 ```bash
-uname -r; lsmod | grep -i tco; ls -l /dev/watchdog*
+uname -r; lsmod | grep -iE 'wdt|tco'; ls -l /dev/watchdog*
 systemctl show -p RuntimeWatchdogUSec -p RebootWatchdogUSec
 ```
 

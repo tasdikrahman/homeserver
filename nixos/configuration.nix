@@ -375,14 +375,17 @@ in
   zramSwap.enable = true;
 
   # Hardware watchdog: if systemd (PID1) itself deadlocks or the kernel
-  # stops scheduling entirely, the AMD FCH TCO watchdog (this is a
-  # Ryzen-based ThinkCentre M75q, so sp5100_tco, not the Intel iTCO_wdt
-  # driver) force-reboots the box instead of it sitting there unresponsive
-  # until someone hits the power button. Added after a 2026-08-03 incident
-  # where the box froze completely (SSH, Tailscale, all services down) with
-  # zero trace in the kernel or journal logs — no OOM, no panic, no error —
-  # meaning nothing short of a hardware-level watchdog could have caught it.
-  boot.kernelModules = [ "sp5100_tco" ];
+  # stops scheduling entirely, the chipset watchdog force-reboots the box
+  # instead of it sitting there unresponsive until someone hits the power
+  # button. Added after a 2026-08-03 incident where the box froze completely
+  # (SSH, Tailscale, all services down) with zero trace in the kernel or
+  # journal logs — no OOM, no panic, no error — meaning nothing short of a
+  # hardware-level watchdog could have caught it.
+  # This is an Intel ThinkCentre M710q (i5-7600T). Its watchdog drivers
+  # (intel_oc_wdt, iTCO_wdt) load on their own; `wdctl` showed /dev/watchdog0
+  # = intel_oc_wdt with a 30s timeout on 2026-12-04. Until then this loaded
+  # sp5100_tco, the AMD driver, because the box was wrongly recorded as a
+  # Ryzen M75q; that line never did anything here.
   # Renamed from systemd.watchdog.{runtimeTime,rebootTime}, which 25.11 still
   # accepts as a deprecated alias but warns about on every rebuild. Using the
   # new names on both channels keeps the 26.05 bump from turning those warnings
