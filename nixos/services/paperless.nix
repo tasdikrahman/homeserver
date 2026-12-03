@@ -79,7 +79,11 @@
       # The image's built-in healthcheck is hard-coded to localhost:8000. With
       # host networking that is Caddy's TLS port, not Paperless, so it would
       # report the container unhealthy forever. Point it at the real port.
-      "--health-cmd=curl -fsS -L --max-time 2 http://127.0.0.1:18000"
+      # Since 3.5, ALLOWED_HOSTS is only PAPERLESS_URL's host plus
+      # "localhost", so a bare 127.0.0.1 Host header gets HTTP 400
+      # (DisallowedHost). Connect to 127.0.0.1 (the bind address; plain
+      # "localhost" may try ::1 first) but send Host: localhost.
+      "--health-cmd=curl -fsS -L --max-time 2 -H 'Host: localhost' http://127.0.0.1:18000"
     ];
     volumes = [
       "/var/lib/paperless/data:/usr/src/paperless/data"
