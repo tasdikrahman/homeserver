@@ -76,6 +76,11 @@ let
           <span class="name">SilverBullet</span>
           <span class="desc">Notes</span>
         </a>
+        <a href="https://${tailscaleHost}:8123">
+          <span class="icon">🏠</span>
+          <span class="name">Home Assistant</span>
+          <span class="desc">Home automation</span>
+        </a>
         <a href="https://${tailscaleHost}:3000">
           <span class="icon">📊</span>
           <span class="name">Grafana</span>
@@ -250,6 +255,12 @@ in
       extraConfig = ''
         tls /var/lib/caddy/tls/cert.pem /var/lib/caddy/tls/key.pem
         reverse_proxy localhost:13002
+      '';
+    };
+    virtualHosts."${tailscaleHost}:8123" = {
+      extraConfig = ''
+        tls /var/lib/caddy/tls/cert.pem /var/lib/caddy/tls/key.pem
+        reverse_proxy 127.0.0.1:18123
       '';
     };
     # Read-only folder view of the laptop's Dropbox, mirrored by Syncthing,

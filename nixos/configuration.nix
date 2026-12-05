@@ -31,6 +31,7 @@ in
       ./services/paperless-import.nix
       ./services/dropbox-mirror.nix
       ./services/silverbullet.nix
+      ./services/home-assistant.nix
       ./services/restic.nix
       ./services/auto-rebuild.nix
     ];

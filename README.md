@@ -19,6 +19,7 @@ Tailscale VPN (tailscale0)
         ├── :5006  → Caddy → Actual Budget    (port 15006 internally)
         ├── :8000  → Caddy → Paperless-ngx    (port 18000 internally)
         ├── :8080  → Caddy → Miniflux         (port 18080 internally)
+        ├── :8123  → Caddy → Home Assistant   (port 18123 internally; Matter server on 127.0.0.1:15580)
         ├── :8090  → Caddy → Dropbox files    (read-only, Kanidm login via oauth2-proxy on 14180)
         ├── :8443  → Kanidm (identity provider, TLS direct)
         ├── :9090  → Caddy → Prometheus       (port 19090 internally)
@@ -80,6 +81,11 @@ A read-only copy of the laptop's `~/Dropbox`, kept current by Syncthing (laptop 
 Markdown notes. One container listening internally on port 13002. Accounts, spaces and Kanidm SSO are managed in its own Dashboard; there are no secret files. Full-text search is the Silversearch library, installed inside each space from `Library/Std/Pages/Library Manager` (search with `Ctrl-s`); it indexes in the browser and needs no server config.
 
 - URL: `https://<tailscale-host>:3002`
+
+### Home Assistant
+Home automation (Matter lights, Roborock). Home Assistant Container on 18123, plus the matter.js Matter server on `127.0.0.1:15580`, both on the host network so they can reach LAN devices over multicast. Home Assistant keeps its own users (no Kanidm), and its reverse-proxy trust is a UI setting since 2026.8, so first-time setup goes through an SSH tunnel; the steps are at the top of `nixos/services/home-assistant.nix`. UDP 5353 (mDNS) and 5540 (Matter) are open on the LAN.
+
+- URL: `https://<tailscale-host>:8123`
 
 ### Miniflux
 RSS reader, with its own Postgres container on `127.0.0.1:15432`.
@@ -147,6 +153,7 @@ nixos/
     ├── caddy.nix                   # Caddy reverse proxy + Tailscale TLS cert provisioning
     ├── dropbox-mirror.nix          # Syncthing mirror of the laptop's Dropbox, :8090 view, oauth2-proxy (Kanidm SSO)
     ├── grafana.nix                 # Grafana container
+    ├── home-assistant.nix          # Home Assistant and the Matter server
     ├── kanidm.nix                  # Kanidm identity provider (OIDC)
     ├── miniflux.nix                # Miniflux and its Postgres containers
     ├── paperless.nix               # Paperless-ngx, Postgres, Valkey, Tika, Gotenberg, nightly export
@@ -183,6 +190,8 @@ cp nixos/local.nix.example nixos/local.nix
 | `/var/lib/paperless` | Paperless documents, nightly export, search index |
 | `/var/lib/paperless-db` | Paperless's Postgres data |
 | `/var/lib/silverbullet` | SilverBullet notes, accounts and SSO settings |
+| `/var/lib/home-assistant` | Home Assistant config, users, integrations, its own backups |
+| `/var/lib/matter-server` | Matter fabric credentials (losing them means re-pairing every Matter device) |
 | `/var/lib/nixos-auto-rebuild` | Last commit auto-rebuild applied |
 
 ## Secret files (not in git)

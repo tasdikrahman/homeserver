@@ -181,6 +181,12 @@ let
           - targets: ["https://${tailscaleHost}:3002"]
             labels:
               service: "SilverBullet"
+          # Returns 400 until Home Assistant trusts Caddy as a proxy (setup
+          # step 2 in home-assistant.nix), so this alerts right after the
+          # first deploy.
+          - targets: ["https://${tailscaleHost}:8123"]
+            labels:
+              service: "Home Assistant"
         relabel_configs:
           - source_labels: [__address__]
             target_label: __param_target
